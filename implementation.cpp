@@ -166,7 +166,12 @@ int Warrior::basicAttack(Character& target) {
 int Warrior::specialMove(Character& target) {
     // TODO 7:
     // Create a stronger Warrior move that consumes energy.
-    return 0;
+    consume energy(25);
+
+     int specialDamage = attackPower * 2;
+     target.takeDamage(specialDamage);
+     
+     return specialDamage;
 }
 
 std::string Warrior::getClassName() const { return "Warrior"; }
@@ -180,13 +185,24 @@ Mage::Mage(const std::string& n) : Player(n, 110, 20, 100, 3) {}
 int Mage::basicAttack(Character& target) {
     // TODO 8:
     // Implement the Mage basic attack.
-    return 0;
+    int bonusDamage = rand () % 5;
+     int totalDamage = attackPower + bonusDamage;
+
+     target.takeDamage(totalDamage);
+     addEnergy(20);
+     
+     return totalDamage;
 }
 
 int Mage::specialMove(Character& target) {
     // TODO 9:
     // Implement the Mage special move with higher burst damage.
-    return 0;
+    consumeEnergy(25);
+
+     int burstDamage = attackPower * 2.5;
+     target.takeDamage(burstDamage);
+     
+     return burstDamage;
 }
 
 std::string Mage::getClassName() const { return "Mage"; }
@@ -200,7 +216,13 @@ Healer::Healer(const std::string& n) : Player(n, 125, 16, 100, 4) {}
 int Healer::basicAttack(Character& target) {
     // TODO 10:
     // Implement the Healer basic attack.
-    return 0;
+    int bonusDamage = rand() % 2;
+    int totalDamage = attackPower + bonusDamage;
+
+     target.takeDamage(totalDamage);
+     addEnergy(15);
+     
+     return totalDamage;
 }
 
 int Healer::specialMove(Character& target) {
@@ -209,7 +231,13 @@ int Healer::specialMove(Character& target) {
     // TODO 11:
     // Implement the Healer special move.
     // This move should heal the Healer and consume energy.
-    return 0;
+    (void)target; 
+     consumeEnergy(25);
+
+     int healAmount = 35;
+     heal(healAmount);
+     
+     return healAmount;
 }
 
 std::string Healer::getClassName() const { return "Healer"; }
