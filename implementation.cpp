@@ -34,7 +34,15 @@ void Character::takeDamage(int amount) {
     // 2. Turn off the defending flag after the hit is processed.
     // 3. Prevent health from going below zero.
     // Suggested difficulty: intermediate.
-    health -= amount;
+
+     
+      if (isDefending) {
+          amount = amount / 2; //reduction of damage amount
+          isDefending = false; //reset flag
+           }
+      } 
+
+     health -= amount;
     if (health < 0) {
         health = 0;
     }
@@ -51,6 +59,9 @@ void Character::heal(int amount) {
     // 1. Increase the character health.
     // 2. Do not allow health to exceed maxHealth.
     health += amount;
+     if (health > maxHealth) {
+          health = maxHealth;
+     }
 }
 
 bool Character::isAlive() const { return health > 0; }
@@ -67,13 +78,21 @@ void Character::addEnergy(int amount) {
     // Update energy while keeping it in a valid range.
     // In the reference version, energy should not exceed 100.
     energy += amount;
+     if (energy > 100) {
+          energy = 100;
+     }
 }
 
 void Character::consumeEnergy(int amount) {
     // TODO 4:
     // Validate that the player has enough energy.
     // Throw an exception if the action cannot be completed.
-    energy -= amount;
+    if(energy < amount) {
+         throw std::runtime_error("Not enough energy!");
+    }
+     
+     energy -= amount;
+     
 }
 
 // =====================================================
@@ -91,7 +110,16 @@ int Player::usePotion() {
     // 2. Decrease potion count.
     // 3. Restore health using heal(...).
     // 4. Return the amount healed.
-    return 0;
+     if (potionCount <= 0) {
+          throw std::runtime_error("No more potions");
+     }
+
+     potionCount--;
+     int healAmount = 50; 
+     heal(healAmount);
+     return healAmount;
+     
+     return 0;
 }
 
 int Player::getPotions() const { return potions; }
