@@ -125,7 +125,8 @@ int Player::usePotion() {
 int Player::getPotions() const { return potions; }
 void Player::addPotion(int amount) { potions += amount; }
 
-/*Implement here the overloaded operator =+ for Player class*/ {
+/*Implement here the overloaded operator =+ for Player class*/
+     Player& Player operator=+(int amount) {
     heal(amount);
     return *this;
 }
@@ -153,7 +154,13 @@ int Warrior::basicAttack(Character& target) {
     // 2. Apply damage to the target.
     // 3. Reward some energy to the Warrior.
     // 4. Return the damage dealt.
-    return 0;
+    int bonusDamage = rand() % 4;
+    int totalDamage = attackPower + bonusDamage;
+
+     target.takeDamage(totalDamage);
+     addEnergy(10);
+     
+     return totalDamage;
 }
 
 int Warrior::specialMove(Character& target) {
