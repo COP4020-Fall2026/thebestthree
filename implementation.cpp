@@ -110,16 +110,15 @@ int Player::usePotion() {
     // 2. Decrease potion count.
     // 3. Restore health using heal(...).
     // 4. Return the amount healed.
-     if (potionCount <= 0) {
+     if (potions <= 0) {
           throw std::runtime_error("No more potions");
      }
 
-     potionCount--;
+     potions--;
      int healAmount = 50; 
      heal(healAmount);
      return healAmount;
      
-     return 0;
 }
 
 int Player::getPotions() const { return potions; }
