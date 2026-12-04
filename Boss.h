@@ -10,6 +10,16 @@ private:
 
 public:
     // TO DO implement the required member functions
+    Boss(const std::string& n = "Abyss King");
+
+    int getRaage() const;
+    int getRageThreshold() const;
+    void addRage(int amount);
+
+    int basicAttack(Character& target);
+    int specialAttack(Character& target);
+
+
 };
 
 #endif
