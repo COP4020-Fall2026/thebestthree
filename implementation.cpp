@@ -252,14 +252,20 @@ int Boss::basicAttack(Character& target) {
     // TODO 12:
     // Implement the boss basic attack.
     // The boss should also build rage over time.
-    return 0;
+     int damage = attackPower;
+     target.takeDamage(damage);
+     addRage(15);
+     return damage;
 }
 
 int Boss::specialMove(Character& target) {
     // TODO 13:
     // Implement the boss special move.
     // This move should be stronger than the basic attack and should affect rage.
-    return 0;
+     int damage = attackPower * 1.75;
+     target.takeDamage(damage);
+     addRage(25);
+     return damage;
 }
 
 std::string Boss::getClassName() const { return "Boss"; }
@@ -269,12 +275,26 @@ void Boss::addRage(int amount) {
     // TODO 14:
     // Update rage while keeping it in a valid range.
     rage += amount;
+
+     if(rage > 100) {
+          rage = 100;
+     }
+
+     if(rage < 0) {
+          rage = 0;
+     }
 }
 
 std::string Boss::chooseAttackName() const {
     // TODO 15:
     // Return the name of the attack pattern based on rage.
-    return "Unknown Pattern";
+    if (rage >= 75) {
+         return "Ultimate Rage";
+    } else if (rage >= 50) {
+         return " Medium Rage";
+    } else {
+          return "Mad";
+    }   
 }
 
 // =====================================================
@@ -295,7 +315,12 @@ Button::Button(const sf::Font& font, const std::string& text, const std::string&
 
     // TODO 16:
     // Center the label text inside the button.
+     sf::FloatRect textBounds = text.getLocalBounds();
     // Students should use getLocalBounds() and setPosition(...).
+     float textX = position.x + (size.x - textBounds.width) / 2.f - textBounds.left;
+     float textY = position.y + (size.y - textBounds.height) / 2.f - textBounds.top;
+
+         text.setPosition(textX, textY);
 }
 
 // =====================================================
@@ -378,8 +403,16 @@ void Game::handleLeftClick(sf::Vector2i mousePos) {
     // TODO 17:
     // Allow the player to click hero cards to select one alive hero.
     // You should update selectedPlayerIndex and add a message to the battle log.
+     for (size_t i = 0; i < players.size(); ++i){
+          if (players[i]->isAlive() && pointInRect(mouseX, mouseY, playerCardRects[i])) {
+               selectedPlayerIndex = i;
+               addLog(players[i]->getName() + "selected.");
+               break;
+          }
+     }
 
-    for (const auto& button : actionButtons) {
+    
+     for (const auto& button : actionButtons) {
         if (pointInRect(point, button.shape.getGlobalBounds())) {
             performAction(button.action);
             return;
@@ -402,7 +435,17 @@ void Game::performAction(const std::string& action) {
     // Make sure only the current player's turn can be played.
     // If the selected player is not the one whose turn it is, log a message and stop.
 
-    Player& player = *players[currentPlayerIndex];
+    bool Game::performAction(PlayerAction action){
+         if (gameOver || isBossTurn) {
+              addLog("Not your turn!");
+              return false;
+         }
+         if (selectedPlayerIndex >= players.size() || !players[selectedPlayerIndex]->isAlive()) {
+              addLog("Select a living player first!");
+              return false; 
+         }
+    }
+     Player& player = *players[currentPlayerIndex];
     if (!player.isAlive()) {
         endTurnIfNeeded();
         return;
@@ -412,9 +455,19 @@ void Game::performAction(const std::string& action) {
         if (action == "attack") {
             // TODO 19:
             // Call the selected player's basicAttack and log the damage.
+             int dmg = currentPlayer.basicAttack(boss);
+             addLog(currentPlayer.getName() + "attacks boss for " + std::to_string(dmg) + " damage!" );
         } else if (action == "special") {
             // TODO 20:
             // Support both damage specials and healer special behavior.
+             int value = currentPlayer.specialMove(boss);
+
+             if (auto healer = dynamic_cast<Healer*>(&currentPlayer)) {
+                  addLog(healer->getName() + " uses special heal for " + std::to_string(value) + " HP!");
+                  else {
+                       addLog(currentPlayer.getName() + " uses special attack for " + std::to_string(value) + "damage!");
+                  }
+             }
         } else if (action == "defend") {
             player.setDefending(true);
             player.addEnergy(10);
@@ -422,6 +475,8 @@ void Game::performAction(const std::string& action) {
         } else if (action == "item") {
             // TODO 21:
             // Use a potion and log the healing.
+             int healed = currentPlayer.usePotion();
+             addLog(currentPlayer.getName() + " uses a potion, healing " + std::to_string(healed) + "HP.");
         }
     } catch (const std::exception& ex) {
         addLog(std::string("Action failed: ") + ex.what());
