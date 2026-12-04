@@ -431,6 +431,12 @@ void Game::performAction(const std::string& action) {
     // TODO 22:
     // Detect victory after the player's action.
     // If the boss is defeated, set the correct end-state and stop.
+     if (!boss.isAlive()){
+          gameOver = true;
+          playerWon = true;
+          addLog(boss.getName() + " has been defeated!");
+          return;
+     }
 
     endTurnIfNeeded();
 }
@@ -440,6 +446,15 @@ void Game::endTurnIfNeeded() {
     // Move to the next alive player.
     // After the last hero acts, the boss should take a turn.
     // Then restore the turn to the next alive hero.
+     if(gameOver) return;
+     int next = findNextAlivePlayer(currentPlayerIndex + 1);
+     // if wrapped around (or stayed put), the last hero just acted
+     if (next<= currentPlayerIndex){
+          bossTurn();
+          if(gameOver) return;
+          next = findNextAlivePlayer(0);
+     }
+     currentPlayerIndex = next;
     selectedPlayerIndex = currentPlayerIndex;
 }
 
@@ -449,6 +464,36 @@ void Game::bossTurn() {
     // If the boss has enough rage, use the special move.
     // Otherwise, use the basic attack.
     // Log the action and damage.
+     if(GameOver) return;
+
+     int aliveCount = 0;
+     for(const auto& p : players)
+          if(p->isAlive())  ++aliveCount;
+     if (aliveCount == 0) { gameOver = true; playerWon = false; return;}
+     int k = std ::rand() % aliveCount;
+     int targetIndex = 0;
+     for (int i = 0; i < static_cast<int>(players.size()); ++i) {
+          if(players[i]->isAlive()){
+               if (k == 0) {targetIndex = i; break; }
+               --k;
+     }
+}
+auto& target = *players[targetIndex];
+int damage;
+std::string move;
+if(boss.getRage() >= boss.getRageThreshold()){
+     damage = boss.specialAttack(target);
+     move = "special move";
+}else{
+     damage = boss.basicAttack(target);
+     move = "basic attack";
+}
+addLog(boss.getName() + " used " + move + "on " + target.getName() +
+     "for" + std::to_string(damage) + "damage. ");
+if (allPlayersDefeated()){
+     gameOver = true;
+     playerWon = false;
+     addLog("The Party has fallen ... ";
 }
 
 int Game::findNextAlivePlayer(int startIndex) const {
@@ -493,6 +538,8 @@ void Game::addLog(const std::string& line) {
 
     // TODO 27:
     // Limit the battle log to a fixed maximum number of visible messages.
+     const std::size_t kMaxLogLines = 8;
+     while (battleLog.begin());
 }
 
 void Game::draw() {
@@ -523,6 +570,15 @@ void Game::drawTitle() {
     // Display either:
     // 1. the current player's turn, or
     // 2. Victory / Defeat when the game ends.
+     std:: string status;
+     sf::Color(220, 220, 220);
+     if(gameOver){
+          status = playerWon ? "Victory! : "Defeat...";
+          color = playerWon ? sf::ColoR(90, 220, 120) : sf::Color(230, 80, 80);
+     } else {
+          status = players[currentPlayerIndex]->getName() + "'s turn";
+     }
+     drawCenteredText(Staatus, 22, {600.f, 100.f}, color);
 }
 
 
@@ -541,8 +597,12 @@ void Game::drawPlayers() {
 
         // TODO 29:
         // Improve the card outline so the current player is visually highlighted.
-        card.setOutlineThickness(2.f);
-        card.setOutlineColor(players[i]->isAlive() ? sf::Color::White : sf::Color(120, 120, 120));
+         const bool isCurrent = !gameOver &&
+              i == static_cast<std::size_t>(currentPlayerIndex);
+        card.setOutlineThickness(isCurrent ? 4.f : 2.f);
+        card.setOutlineColor(isCurrent ? sf:: Color(255, 215, 0)
+             :players[i]->isAlive() ? sf::Color::White 
+             : sf::Color(120, 120, 120));
         window.draw(card);
 
         sf::CircleShape avatar(34.f);
@@ -683,12 +743,14 @@ void Game::drawCenteredText(const std::string& textValue, unsigned int size, sf:
 
     // TODO 30:
     // Center this text using its local bounds.
-    text.setPosition(center);
-    window.draw(text);
+     const sf::FloatRect b = text.getLocalBounds();
+     text.setOrigin(b.postition + b.size / 2.f);
+     text.setPosition(center);
+     window.draw(text);
 }
 
 bool Game::pointInRect(sf::Vector2f point, const sf::FloatRect& rect) const {
     // TODO 31:
     // Return true if the point is inside the rectangle.
-    return false;
+    return rect.contains(point);
 }
