@@ -437,16 +437,9 @@ void Game::performAction(const std::string& action) {
     // Make sure only the current player's turn can be played.
     // If the selected player is not the one whose turn it is, log a message and stop.
 
-    bool Game::performAction(PlayerAction action){
-         if (selectedPlayerIndex != currentPlayerIndex{
-              addLog(" It's " + players[currentPlayerIndex] ->getName + ""s turn.";
-              return ;
-         }
-              Player& player = *players[currentPlayerIndex];
-         if (selectedPlayerIndex >= players.size() || !players[selectedPlayerIndex]->isAlive()) {
-              addLog("Select a living player first!");
-              return; 
-         }
+        if (selectedPlayerIndex != currentPlayerIndex) {
+        addLog("It's " + players[currentPlayerIndex]->getName() + "'s turn.");
+        return;
     }
      Player& player = *players[currentPlayerIndex];
     if (!player.isAlive()) {
