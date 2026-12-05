@@ -13,7 +13,7 @@ public:
     Boss(const std::string& n = "Abyss King");
 
     int basicAttack(Character& target) override;
-    int specialAttack(Character& target) override;
+    int specialMove(Character& target) override;
     std::string getClassName() const override;
 
     int getRage() const;
