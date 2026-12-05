@@ -18,7 +18,7 @@ public:
 
     int getRage() const;
     void addRage(int amount);
-    bool canUseSpecial()const;
+    
     std::string chooseAttackName() const;
 
 };
