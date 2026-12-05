@@ -348,6 +348,7 @@ Game::Game()
 
 void Game::loadResources() {
     const std::vector<std::string> candidates = {
+        "C:/Windows/Fonts/arial.ttf",
         "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
         "/System/Library/Fonts/Supplemental/Arial.ttf",
         "/System/Library/Fonts/Supplemental/Helvetica.ttc",
