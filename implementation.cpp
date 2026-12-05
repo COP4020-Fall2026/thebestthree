@@ -38,9 +38,9 @@ void Character::takeDamage(int amount) {
      
       if (defending) {
           amount = amount / 2; //reduction of damage amount
-          isDefending = false; //reset flag
+          defending = false; //reset flag
        }
-      } 
+      
 
      health -= amount;
     if (health < 0) {
@@ -125,7 +125,7 @@ int Player::getPotions() const { return potions; }
 void Player::addPotion(int amount) { potions += amount; }
 
 /*Implement here the overloaded operator =+ for Player class*/
-     Player& Player::operator=+(int amount) {
+     Player& Player::operator+=(int amount) {
     heal(amount);
     return *this;
 }
@@ -284,7 +284,7 @@ void Boss::addRage(int amount) {
      }
 }
 
-std::string Boss::chooseAttackName() const; {
+std::string Boss::chooseAttackName() const {
     // TODO 15:
     // Return the name of the attack pattern based on rage.
     if (rage >= 75) {
@@ -316,10 +316,10 @@ Button::Button(const sf::Font& font, const std::string& text, const std::string&
     // Center the label text inside the button.
      sf::FloatRect b = label.getLocalBounds();
     // Students should use getLocalBounds() and setPosition(...).
-     float textX = position.x + (size.x - textBounds.width) / 2.f - b.position.x;
-     float textY = position.y + (size.y - textBounds.height) / 2.f - b.position.y;
+     float textX = position.x + (size.x - b.size.x) / 2.f - b.position.x;
+     float textY = position.y + (size.y - b.size.y) / 2.f - b.position.y;
 
-         text.setPosition({textX, textY});
+         label.setPosition({textX, textY});
 }
 
 // =====================================================
@@ -467,9 +467,9 @@ void Game::performAction(const std::string& action) {
              if (auto healer = dynamic_cast<Healer*>(&player)) {
                   addLog(healer->getName() + " uses special heal for " + std::to_string(value) + " HP!");
              }else {
-                       addLog(player.getName() + " uses special attack for " + std::to_string(value) + "damage!");
+                       addLog(player.getName() + " uses special attack for " + std::to_string(value) + " damage!");
                   }
-             }
+             
         } else if (action == "defend") {
             player.setDefending(true);
             player.addEnergy(10);
@@ -477,7 +477,7 @@ void Game::performAction(const std::string& action) {
         } else if (action == "item") {
             // TODO 21:
             // Use a potion and log the healing.
-             int healed = currentPlayer.usePotion();
+             int healed = player.usePotion();
              addLog(player.getName() + " uses a potion, healing " + std::to_string(healed) + " HP.");
         }
     } catch (const std::exception& ex) {
@@ -521,7 +521,7 @@ void Game::bossTurn() {
     // If the boss has enough rage, use the special move.
     // Otherwise, use the basic attack.
     // Log the action and damage.
-     if(GameOver) return;
+     if(gameOver) return;
 
      int aliveCount = 0;
      for(const auto& p : players)
@@ -538,7 +538,7 @@ void Game::bossTurn() {
 auto& target = *players[targetIndex];
 int damage;
 std::string move;
-if(boss.getRage() >= 75 ()){
+if(boss.getRage() >= 75 ){
      damage = boss.specialMove(target);
      move = "special move";
 }else{
@@ -597,7 +597,7 @@ void Game::addLog(const std::string& line) {
     // TODO 27:
     // Limit the battle log to a fixed maximum number of visible messages.
      const std::size_t kMaxLogLines = 8;
-     while (battleLog.size() > kMaxLogLines);
+     while (battleLog.size() > kMaxLogLines)
           battleLog.erase(battleLog.begin());
 }
 
@@ -637,7 +637,7 @@ void Game::drawTitle() {
      } else {
           status = players[currentPlayerIndex]->getName() + "'s turn";
      }
-     drawCenteredText(Status, 22, {600.f, 100.f}, color);
+     drawCenteredText(status, 22, {600.f, 100.f}, color);
 }
 
 
