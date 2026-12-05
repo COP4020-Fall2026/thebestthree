@@ -36,10 +36,10 @@ void Character::takeDamage(int amount) {
     // Suggested difficulty: intermediate.
 
      
-      if (isDefending) {
+      if (defending) {
           amount = amount / 2; //reduction of damage amount
           isDefending = false; //reset flag
-           }
+       }
       } 
 
      health -= amount;
@@ -125,7 +125,7 @@ int Player::getPotions() const { return potions; }
 void Player::addPotion(int amount) { potions += amount; }
 
 /*Implement here the overloaded operator =+ for Player class*/
-     Player& Player operator=+(int amount) {
+     Player& Player::operator=+(int amount) {
     heal(amount);
     return *this;
 }
@@ -165,7 +165,7 @@ int Warrior::basicAttack(Character& target) {
 int Warrior::specialMove(Character& target) {
     // TODO 7:
     // Create a stronger Warrior move that consumes energy.
-    consume energy(25);
+    consumeEnergy(25);
 
      int specialDamage = attackPower * 2;
      target.takeDamage(specialDamage);
@@ -263,7 +263,7 @@ int Boss::specialMove(Character& target) {
     // This move should be stronger than the basic attack and should affect rage.
      int damage = attackPower * 1.75;
      target.takeDamage(damage);
-     addRage(25);
+     addRage(-75);
      return damage;
 }
 
@@ -284,7 +284,7 @@ void Boss::addRage(int amount) {
      }
 }
 
-std::string Boss::chooseAttackName() const {
+std::string Boss::chooseAttackName() const; {
     // TODO 15:
     // Return the name of the attack pattern based on rage.
     if (rage >= 75) {
@@ -314,12 +314,12 @@ Button::Button(const sf::Font& font, const std::string& text, const std::string&
 
     // TODO 16:
     // Center the label text inside the button.
-     sf::FloatRect textBounds = text.getLocalBounds();
+     sf::FloatRect b = label.getLocalBounds();
     // Students should use getLocalBounds() and setPosition(...).
-     float textX = position.x + (size.x - textBounds.width) / 2.f - textBounds.left;
-     float textY = position.y + (size.y - textBounds.height) / 2.f - textBounds.top;
+     float textX = position.x + (size.x - textBounds.width) / 2.f - b.position.x;
+     float textY = position.y + (size.y - textBounds.height) / 2.f - b.position.y;
 
-         text.setPosition(textX, textY);
+         text.setPosition({textX, textY});
 }
 
 // =====================================================
@@ -402,11 +402,14 @@ void Game::handleLeftClick(sf::Vector2i mousePos) {
     // TODO 17:
     // Allow the player to click hero cards to select one alive hero.
     // You should update selectedPlayerIndex and add a message to the battle log.
-     for (size_t i = 0; i < players.size(); ++i){
-          if (players[i]->isAlive() && pointInRect(mouseX, mouseY, playerCardRects[i])) {
-               selectedPlayerIndex = i;
-               addLog(players[i]->getName() + "selected.");
-               break;
+     for (std::size_t i = 0; i < players.size(); ++i) {
+    sf::FloatRect cardRect({30.f + i * 180.f, 120.f}, {160.f, 220.f});
+    if (players[i]->isAlive() && pointInRect(point, cardRect)) {
+        selectedPlayerIndex = static_cast<int>(i);
+        addLog(players[i]->getName() + " selected.");
+        return;
+    
+
           }
      }
 
@@ -435,13 +438,13 @@ void Game::performAction(const std::string& action) {
     // If the selected player is not the one whose turn it is, log a message and stop.
 
     bool Game::performAction(PlayerAction action){
-         if (gameOver || isBossTurn) {
-              addLog("Not your turn!");
+         if (selectedPlayerIndex != currentPlayerIndex{
+              addLog(" It's " + players[currentPlayerIndex] ->getName + ""s turn.";
               return false;
          }
          if (selectedPlayerIndex >= players.size() || !players[selectedPlayerIndex]->isAlive()) {
               addLog("Select a living player first!");
-              return false; 
+              return; 
          }
     }
      Player& player = *players[currentPlayerIndex];
@@ -454,17 +457,17 @@ void Game::performAction(const std::string& action) {
         if (action == "attack") {
             // TODO 19:
             // Call the selected player's basicAttack and log the damage.
-             int dmg = currentPlayer.basicAttack(boss);
-             addLog(currentPlayer.getName() + "attacks boss for " + std::to_string(dmg) + " damage!" );
+             int dmg = player.basicAttack(boss);
+             addLog(player.getName() + " attacks boss for " + std::to_string(dmg) + " damage!" );
         } else if (action == "special") {
             // TODO 20:
             // Support both damage specials and healer special behavior.
-             int value = currentPlayer.specialMove(boss);
+             int value = player.specialMove(boss);
 
-             if (auto healer = dynamic_cast<Healer*>(&currentPlayer)) {
+             if (auto healer = dynamic_cast<Healer*>(&player)) {
                   addLog(healer->getName() + " uses special heal for " + std::to_string(value) + " HP!");
-                  else {
-                       addLog(currentPlayer.getName() + " uses special attack for " + std::to_string(value) + "damage!");
+             }else {
+                       addLog(player.getName() + " uses special attack for " + std::to_string(value) + "damage!");
                   }
              }
         } else if (action == "defend") {
@@ -475,7 +478,7 @@ void Game::performAction(const std::string& action) {
             // TODO 21:
             // Use a potion and log the healing.
              int healed = currentPlayer.usePotion();
-             addLog(currentPlayer.getName() + " uses a potion, healing " + std::to_string(healed) + "HP.");
+             addLog(player.getName() + " uses a potion, healing " + std::to_string(healed) + " HP.");
         }
     } catch (const std::exception& ex) {
         addLog(std::string("Action failed: ") + ex.what());
@@ -535,19 +538,20 @@ void Game::bossTurn() {
 auto& target = *players[targetIndex];
 int damage;
 std::string move;
-if(boss.getRage() >= boss.getRageThreshold()){
-     damage = boss.specialAttack(target);
+if(boss.getRage() >= 75 ()){
+     damage = boss.specialMove(target);
      move = "special move";
 }else{
      damage = boss.basicAttack(target);
      move = "basic attack";
 }
-addLog(boss.getName() + " used " + move + "on " + target.getName() +
-     "for" + std::to_string(damage) + "damage. ");
+addLog(boss.getName() + " used " + move + " on " + target.getName() +
+     " for " + std::to_string(damage) + " damage. ");
 if (allPlayersDefeated()){
      gameOver = true;
      playerWon = false;
-     addLog("The Party has fallen ... ";
+     addLog("The Party has fallen ... ");
+}
 }
 
 int Game::findNextAlivePlayer(int startIndex) const {
@@ -593,7 +597,8 @@ void Game::addLog(const std::string& line) {
     // TODO 27:
     // Limit the battle log to a fixed maximum number of visible messages.
      const std::size_t kMaxLogLines = 8;
-     while (battleLog.begin());
+     while (battleLog.size() > kMaxLogLines);
+          battleLog.erase(battleLog.begin());
 }
 
 void Game::draw() {
@@ -625,14 +630,14 @@ void Game::drawTitle() {
     // 1. the current player's turn, or
     // 2. Victory / Defeat when the game ends.
      std:: string status;
-     sf::Color(220, 220, 220);
+     sf::Color color(220, 220, 220);
      if(gameOver){
-          status = playerWon ? "Victory! : "Defeat...";
-          color = playerWon ? sf::ColoR(90, 220, 120) : sf::Color(230, 80, 80);
+          status = playerWon ? "Victory!" : "Defeat...";
+          color = playerWon ? sf::Color(90, 220, 120) : sf::Color(230, 80, 80);
      } else {
           status = players[currentPlayerIndex]->getName() + "'s turn";
      }
-     drawCenteredText(Staatus, 22, {600.f, 100.f}, color);
+     drawCenteredText(Status, 22, {600.f, 100.f}, color);
 }
 
 
@@ -798,7 +803,7 @@ void Game::drawCenteredText(const std::string& textValue, unsigned int size, sf:
     // TODO 30:
     // Center this text using its local bounds.
      const sf::FloatRect b = text.getLocalBounds();
-     text.setOrigin(b.postition + b.size / 2.f);
+     text.setOrigin(b.position + b.size / 2.f);
      text.setPosition(center);
      window.draw(text);
 }
