@@ -18,7 +18,7 @@ public:
     virtual ~Character() = default;
 
     // ADD THE pure virtual FUNCTION basicAttack 
-    virtual int basicAttack(character& target) = 0;
+    virtual int basicAttack(Character& target) = 0;
     virtual int specialMove(Character& target) = 0;
     virtual std::string getClassName() const = 0;
 
@@ -28,7 +28,6 @@ public:
 
     bool isAlive() const;
     // Add setDefending function;
-    bool isAlive()const;
     void setDefending(bool value);
     bool isDefending() const;
     // add isDefending() function;
