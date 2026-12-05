@@ -440,8 +440,9 @@ void Game::performAction(const std::string& action) {
     bool Game::performAction(PlayerAction action){
          if (selectedPlayerIndex != currentPlayerIndex{
               addLog(" It's " + players[currentPlayerIndex] ->getName + ""s turn.";
-              return false;
+              return ;
          }
+              Player& player = *players[currentPlayerIndex];
          if (selectedPlayerIndex >= players.size() || !players[selectedPlayerIndex]->isAlive()) {
               addLog("Select a living player first!");
               return; 
