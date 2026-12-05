@@ -4,7 +4,7 @@
 #include "Character.h"
 #include <ostream>
 
-class Player : //Inherit from Charecter class {
+class Player : public Character {
 protected:
     int potions;
 
@@ -17,9 +17,11 @@ public:
     void addPotion(int amount);
 
     /*prototype the Overload the operator += function; return a Player and received one parameter int*/
-    bool operator==(const Player& other) const;
+        Player& operator+=(int amount);
+        bool operator==(const Player& other) const;
     /*Prototype the Overload the operator << functions, provide the nedded parameters, and the correct overloading syntax*/
-
+        friend std::ostream& operator<<(std::ostream& os, const Player& p);
+// Virtual means ovveride
 };
 
 /*Note:
@@ -29,28 +31,28 @@ public:
 These functions must be override, this allows each class to behave differently during combat.
  */
 
-class Warrior : //Inherit from Player class {
+class Warrior : public Player {
 public:
     explicit Warrior(const std::string& n);
-    int basicAttack(Character& target) ; //complete prototype
-    int specialMove(Character& target) ; //complete prototype
-    std::string getClassName() const ; //complete prototype
+    int basicAttack(Character& target) override; //complete prototype
+    int specialMove(Character& target) override; //complete prototype
+    std::string getClassName() const override; //complete prototype
 };
 
-class Mage : //Inherit from Player class {
+class Mage : public Player {
 public:
     explicit Mage(const std::string& n); //complete prototype
-    int basicAttack(Character& target) ; //complete prototype
-    int specialMove(Character& target) ; //complete prototype
-    std::string getClassName() const ; //complete prototype
+    int basicAttack(Character& target) override; //complete prototype
+    int specialMove(Character& target) override; //complete prototype
+    std::string getClassName() const override; //complete prototype
 };
 
-class Healer : //Inherit from Player class {
+class Healer : public Player {
 public:
     explicit Healer(const std::string& n); //complete prototype
-    int basicAttack(Character& target) ; //complete prototype
-    int specialMove(Character& target) ; //complete prototype
-    std::string getClassName() const ; //complete prototype
+    int basicAttack(Character& target) override; //complete prototype
+    int specialMove(Character& target) override; //complete prototype
+    std::string getClassName() const override; //complete prototype
 };
 
 #endif
